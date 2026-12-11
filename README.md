@@ -51,7 +51,7 @@ Every start, or page refresh, opens a blank chat. The agent remembers the conver
 
 ## Try it
 
-1. `What is a LangGraph checkpointer and what are the latest LangGraph features?` uses several steps and both tools.
+1. `What is a LangGraph checkpointer and what are the latest LangGraph features?` needs several steps and tool calls.
 2. `Which of those features matters most for saving state?` relies on the earlier turn.
 3. `What was my first question?` shows the conversation state.
 
