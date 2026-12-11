@@ -18,7 +18,7 @@ flowchart TD
 - **Tools:** runs web search or document search and records the sources found.
 - **Responder:** writes the answer from those sources, with numbered citations.
 
-The two conditional edges follow the agent's own decisions. The conversation and sources are saved to SQLite under a conversation name, so they survive a restart. The plan, tool calls and errors are reset on every turn.
+The two conditional edges follow the agent's own decisions. The conversation and sources are saved to SQLite separately for each chat, so they survive a restart. The plan, tool calls and errors are reset on every turn.
 
 ## Design decisions and trade-offs
 

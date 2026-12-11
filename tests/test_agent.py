@@ -123,5 +123,11 @@ def test_web_ui_answers_and_remembers(monkeypatch, tmp_path):
 
     reopened = AppTest.from_file("../app.py", default_timeout=30).run()
     assert not reopened.exception and len(reopened.chat_message) == 2
-    reopened.sidebar.text_input[0].set_value("other").run()
+    assert [b.label for b in reopened.sidebar.button] == ["New chat", "question"]
+
+    reopened.sidebar.button[0].click().run()  # new chat
     assert len(reopened.chat_message) == 0
+    reopened.chat_input[0].set_value("another").run()
+    assert [b.label for b in reopened.sidebar.button] == ["New chat", "another", "question"]
+    reopened.sidebar.button[2].click().run()  # back to the first chat
+    assert not reopened.exception and reopened.chat_message[0].markdown[0].value == "question"

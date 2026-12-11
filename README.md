@@ -47,13 +47,13 @@ On macOS or Linux, replace `.venv\Scripts\python` with `.venv/bin/python`.
 | Terminal chat | `.venv\Scripts\python main.py --thread demo` |
 | Tests (no API key needed) | `.venv\Scripts\python -m pytest` |
 
-Conversations are saved by name. Use the same name (or `--thread`) later to resume one.
+Conversations are saved automatically. In the web UI, reopen one from the **History** list or start another with **New chat**. In the terminal, reuse the same `--thread` name.
 
 ## Try it
 
 1. `What is a LangGraph checkpointer and what are the latest LangGraph features?` uses several steps and both tools.
 2. `Which of those features matters most for saving state?` relies on the earlier turn.
-3. Restart the app and ask `What was my first question?` to see the saved state.
+3. Restart the app, which reopens your latest chat, and ask `What was my first question?` to see the saved state.
 
 To search your own notes, add `.md` files to `docs/`.
 

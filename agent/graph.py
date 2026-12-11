@@ -36,3 +36,19 @@ def open_memory():
     """Open the SQLite database that stores conversations (use in a `with` block)."""
     DB.parent.mkdir(exist_ok=True)
     return SqliteSaver.from_conn_string(str(DB))
+
+
+def list_chats(graph, memory, limit: int = 20) -> list[tuple[str, str]]:
+    """Return (thread ID, first question) for saved chats, most recent first."""
+    memory.setup()  # creates the tables on the very first run
+    rows = memory.conn.execute(
+        # Checkpoint IDs sort by time, so the highest one is the latest activity.
+        "SELECT thread_id FROM checkpoints GROUP BY thread_id ORDER BY MAX(checkpoint_id) DESC LIMIT ?",
+        (limit,),
+    ).fetchall()
+    chats = []
+    for (thread,) in rows:
+        messages = graph.get_state({"configurable": {"thread_id": thread}}).values.get("messages")
+        if messages:
+            chats.append((thread, messages[0].text))
+    return chats
