@@ -1,0 +1,10 @@
+ddgs==9.16.1
+langchain-core==1.9.3
+langchain-google-genai==4.6.0
+langchain-groq==1.2.1
+langgraph==1.3.1
+langgraph-checkpoint-sqlite==3.1.3
+pytest==9.2.0
+python-dotenv==1.2.4
+rank-bm25==0.2.2
+streamlit==1.68.0
