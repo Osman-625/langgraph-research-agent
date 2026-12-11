@@ -18,14 +18,14 @@ flowchart TD
 - **Tools:** runs web search or document search and records the sources found.
 - **Responder:** writes the answer from those sources, with numbered citations.
 
-The two conditional edges follow the agent's own decisions. The conversation and sources are saved to SQLite separately for each chat, so they survive a restart. The plan, tool calls and errors are reset on every turn.
+The two conditional edges follow the agent's own decisions. A SQLite checkpointer saves the conversation and sources under a thread ID, so each turn continues from the last. The apps start a new thread each time they open. The plan, tool calls and errors are reset on every turn.
 
 ## Design decisions and trade-offs
 
 | Decision | Why | Trade-off |
 |---|---|---|
 | Custom graph instead of LangGraph's ready-made agent | Every node and edge is visible and testable | More code |
-| SQLite for memory | Survives restarts with no server to set up | Suits one user, not many at once |
+| SQLite for state | Stored on disk with no server to set up | Suits one user, not many at once |
 | BM25 keyword search for documents | No embedding model or vector database needed | Misses synonyms |
 | Free web search | Reviewers don't need another API key | Less reliable, and only returns short snippets |
 | Four models tried in turn | One model's rate limit doesn't stop the agent | Answer style varies between models |

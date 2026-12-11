@@ -3,12 +3,8 @@ from uuid import uuid4
 
 import streamlit as st
 
-from agent.display import describe
-from agent.graph import build_graph, list_chats, open_memory
-
-
-def open_chat(thread: str) -> None:
-    st.session_state.chat = thread
+from agent.display import GREETING, describe
+from agent.graph import build_graph, open_memory
 
 
 def show_message(role: str, text: str) -> None:
@@ -27,13 +23,10 @@ st.title("Research Assistant")
 
 with open_memory() as memory:
     graph = build_graph(memory)
-    if "chat" not in st.session_state:  # on startup, reopen the latest chat
-        chats = list_chats(graph, memory)
-        st.session_state.chat = chats[0][0] if chats else uuid4().hex
-    config = {"configurable": {"thread_id": st.session_state.chat}}
+    # Opening or refreshing the page starts a blank chat.
+    config = {"configurable": {"thread_id": st.session_state.setdefault("chat", uuid4().hex)}}
     history = graph.get_state(config).values.get("messages", [])
-    if not history:
-        st.caption("Ask about any topic. I'll search the web and the local documents, and cite my sources.")
+    show_message("assistant", GREETING)
     for message in history:
         show_message("user" if message.type == "human" else "assistant", message.text)
 
@@ -47,17 +40,3 @@ with open_memory() as memory:
                         st.text(line)
             status.update(label="Agent steps", state="complete")
         show_message("assistant", graph.get_state(config).values["messages"][-1].text)
-
-    # Drawn last so that a chat started in this run is already in the list.
-    with st.sidebar:
-        st.button("New chat", icon=":material/add:", width="stretch", on_click=open_chat, args=(uuid4().hex,))
-        st.subheader("History")
-        for thread, title in list_chats(graph, memory):
-            st.button(
-                (title if len(title) <= 45 else title[:45] + "...").replace("$", "\\$"),
-                key=thread,
-                width="stretch",
-                type="primary" if thread == st.session_state.chat else "secondary",
-                on_click=open_chat,
-                args=(thread,),
-            )

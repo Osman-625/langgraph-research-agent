@@ -112,22 +112,16 @@ def test_web_search_retries(monkeypatch):
     assert len(tools.web_search.invoke({"query": "q"})) == 1 and len(tries) == 3
 
 
-def test_web_ui_answers_and_remembers(monkeypatch, tmp_path):
+def test_web_ui_remembers_within_a_session_and_starts_blank(monkeypatch, tmp_path):
     from streamlit.testing.v1 import AppTest
 
     fake_llm(monkeypatch)
     monkeypatch.setattr("agent.graph.DB", tmp_path / "m.sqlite")
     app = AppTest.from_file("../app.py", default_timeout=30).run()
     app.chat_input[0].set_value("question").run()
-    assert not app.exception and any("calling search_documents" in t.value for t in app.text)
+    assert any("calling search_documents" in t.value for t in app.text)
+    app.chat_input[0].set_value("follow-up").run()
+    assert not app.exception and len(app.chat_message) == 5  # greeting + two exchanges
 
     reopened = AppTest.from_file("../app.py", default_timeout=30).run()
-    assert not reopened.exception and len(reopened.chat_message) == 2
-    assert [b.label for b in reopened.sidebar.button] == ["New chat", "question"]
-
-    reopened.sidebar.button[0].click().run()  # new chat
-    assert len(reopened.chat_message) == 0
-    reopened.chat_input[0].set_value("another").run()
-    assert [b.label for b in reopened.sidebar.button] == ["New chat", "another", "question"]
-    reopened.sidebar.button[2].click().run()  # back to the first chat
-    assert not reopened.exception and reopened.chat_message[0].markdown[0].value == "question"
+    assert not reopened.exception and len(reopened.chat_message) == 1  # greeting only

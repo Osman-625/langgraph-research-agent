@@ -1,5 +1,7 @@
 """Turns graph updates into readable lines, shared by the terminal and the web UI."""
 
+GREETING = "Hi! I'm your research assistant. What would you like to research?"
+
 
 def describe(node: str, update: dict) -> list[str]:
     """Say what a node just did, so the workflow is visible."""

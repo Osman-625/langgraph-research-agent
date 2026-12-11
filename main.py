@@ -1,22 +1,18 @@
-"""Terminal chat for the research assistant. Run: python main.py --thread demo"""
-import argparse
+"""Terminal chat for the research assistant. Run: python main.py"""
 import sys
+from uuid import uuid4
 
-from agent.display import describe
+from agent.display import GREETING, describe
 from agent.graph import build_graph, open_memory
 
 
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--thread", default="default", help="conversation name; reuse it to resume")
-    thread = parser.parse_args().thread
-    config = {"configurable": {"thread_id": thread}}
+    config = {"configurable": {"thread_id": uuid4().hex}}  # every start is a blank chat
 
     with open_memory() as memory:
         graph = build_graph(memory)
-        saved = len(graph.get_state(config).values.get("messages", []))
-        print(f"Research assistant, thread '{thread}' ({saved} saved messages). Type 'exit' to quit.\n")
+        print(f"Assistant: {GREETING} (Type 'exit' to quit.)\n")
         while True:
             try:
                 question = input("You: ").strip()
