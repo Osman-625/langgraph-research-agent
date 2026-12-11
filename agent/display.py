@@ -4,7 +4,11 @@ GREETING = "Hi! I'm your research assistant. What would you like to research?"
 
 
 def describe(node: str, update: dict) -> list[str]:
-    """Say what a node just did, so the workflow is visible."""
+    """Say what a node just did, so the workflow is visible.
+
+    node: the name of the node that ran.
+    update: the state fields that node returned.
+    """
     if node == "planner":
         lines = [f"[planner] research needed: {update['needs_research']}"]
         if update["needs_research"]:

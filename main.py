@@ -7,8 +7,12 @@ from agent.graph import build_graph, open_memory
 
 
 def main() -> None:
+    """Chat in a loop until the user exits."""
+    # Windows terminals may not be UTF-8, and answers can contain any character.
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    config = {"configurable": {"thread_id": uuid4().hex}}  # every start is a blank chat
+    # The thread ID tells SQLite which conversation to save to. A new random one means
+    # every start is a blank chat.
+    config = {"configurable": {"thread_id": uuid4().hex}}
 
     with open_memory() as memory:
         graph = build_graph(memory)
@@ -16,6 +20,7 @@ def main() -> None:
         while True:
             try:
                 question = input("You: ").strip()
+            # Ctrl+C or end of input exits cleanly.
             except (EOFError, KeyboardInterrupt):
                 break
             if question.lower() in {"exit", "quit"}:
@@ -23,6 +28,7 @@ def main() -> None:
             if not question:
                 print("Please enter a research topic.")
                 continue
+            # Run the agent, printing each node's work as it finishes.
             for step in graph.stream({"messages": [("user", question)]}, config, stream_mode="updates"):
                 for node, update in step.items():
                     print(*describe(node, update), sep="\n")

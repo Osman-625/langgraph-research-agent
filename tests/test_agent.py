@@ -13,6 +13,7 @@ DOC_CALL = {"name": "search_documents", "args": {"query": "checkpointer thread"}
 
 
 class FakeTool:
+    """A tool that always fails."""
     def invoke(self, args):
         raise ConnectionError("network down")
 
@@ -21,6 +22,7 @@ def fake_llm(monkeypatch, calls=(DOC_CALL,), research=True, answer="Answer „Äê1‚
     """Replace the LLM; the researcher asks for `calls` once, or forever."""
 
     def ask(messages, tools=None, schema=None):
+        """Stand in for agent.llm.ask, replying as each node expects."""
         if schema:
             return nodes.Plan(needs_research=research, steps=["step"])
         if tools:
@@ -32,6 +34,7 @@ def fake_llm(monkeypatch, calls=(DOC_CALL,), research=True, answer="Answer „Äê1‚
 
 
 def run(graph, text="question"):
+    """Ask the agent one question and return its final state."""
     return graph.invoke({"messages": [("user", text)]}, CONFIG)
 
 
@@ -117,6 +120,7 @@ def test_web_ui_remembers_within_a_session_and_starts_blank(monkeypatch, tmp_pat
 
     fake_llm(monkeypatch)
     monkeypatch.setattr("agent.graph.DB", tmp_path / "m.sqlite")
+    # AppTest runs the real web page without a browser.
     app = AppTest.from_file("../app.py", default_timeout=30).run()
     app.chat_input[0].set_value("question").run()
     assert any("calling search_documents" in t.value for t in app.text)
